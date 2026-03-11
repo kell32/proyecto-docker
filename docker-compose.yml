@@ -1,0 +1,39 @@
+services:
+  # Base de Datos
+  db:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    networks:
+      - app-network
+
+  # Backend (Spring Boot)
+  backend:
+    build: ./backend
+    container_name: spring-backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      # Esta variable fuerza la conexión al contenedor 'db'
+      - SPRING_DATA_MONGODB_URI=mongodb://db:27017/taskdb
+      - SPRING_MONGODB_URI=mongodb://db:27017/taskdb
+    networks:
+      - app-network
+
+  # Frontend (Angular + Nginx)
+  frontend:
+    build: ./frontend
+    container_name: angular-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
